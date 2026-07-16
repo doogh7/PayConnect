@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayConnect - Transfert d'Argent Mobile</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">💳</span>
+                    <h1>PayConnect</h1>
+                </div>
+                <div class="user-info">
+                    <span id="userName" class="username">Utilisateur</span>
+                    <button class="logout-btn" onclick="logout()">Déconnexion</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Login Section -->
+            <section id="loginSection" class="auth-section active">
+                <div class="auth-card">
+                    <h2>Connexion PayConnect</h2>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" required placeholder="votre@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Mot de passe</label>
+                            <input type="password" id="loginPassword" required placeholder="Votre mot de passe">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                    </form>
+                    <p class="toggle-auth">Pas de compte? <a href="#" onclick="toggleAuth()">S'inscrire</a></p>
+                </div>
+            </section>
+
+            <!-- Register Section -->
+            <section id="registerSection" class="auth-section">
+                <div class="auth-card">
+                    <h2>Créer un compte PayConnect</h2>
+                    <form id="registerForm" onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label for="registerName">Nom complet</label>
+                            <input type="text" id="registerName" required placeholder="Votre nom">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" required placeholder="votre@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPhone">Numéro de téléphone</label>
+                            <input type="tel" id="registerPhone" required placeholder="+1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Mot de passe</label>
+                            <input type="password" id="registerPassword" required placeholder="Minimum 6 caractères">
+                        </div>
+                        <button type="submit" class="btn btn-primary">S'inscrire</button>
+                    </form>
+                    <p class="toggle-auth">Déjà inscrit? <a href="#" onclick="toggleAuth()">Se connecter</a></p>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="dashboard hidden">
+                <!-- Sidebar Navigation -->
+                <div class="dashboard-container">
+                    <aside class="sidebar">
+                        <nav class="nav-menu">
+                            <button class="nav-item active" onclick="showDashboardTab('wallet')">
+                                <span class="icon">💰</span>
+                                <span>Portefeuille</span>
+                            </button>
+                            <button class="nav-item" onclick="showDashboardTab('transfer')">
+                                <span class="icon">📤</span>
+                                <span>Envoyer</span>
+                            </button>
+                            <button class="nav-item" onclick="showDashboardTab('history')">
+                                <span class="icon">📋</span>
+                                <span>Historique</span>
+                            </button>
+                            <button class="nav-item" onclick="showDashboardTab('beneficiaries')">
+                                <span class="icon">👥</span>
+                                <span>Bénéficiaires</span>
+                            </button>
+                            <button class="nav-item" onclick="showDashboardTab('settings')">
+                                <span class="icon">⚙️</span>
+                                <span>Paramètres</span>
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <!-- Main Dashboard Content -->
+                    <div class="dashboard-main">
+                        <!-- Wallet Tab -->
+                        <div id="walletTab" class="tab-content active">
+                            <h2>Mon Portefeuille</h2>
+                            <div class="wallet-cards">
+                                <div class="balance-card">
+                                    <h3>Solde Total</h3>
+                                    <p class="balance-amount" id="totalBalance">$0.00</p>
+                                </div>
+                                <div class="operator-balances" id="operatorBalances">
+                                    <!-- Operator balances will be added here -->
+                                </div>
+                            </div>
+                            <div class="wallet-actions">
+                                <button class="btn btn-secondary" onclick="showRechargeModal()">Recharger</button>
+                                <button class="btn btn-secondary" onclick="showWithdrawModal()">Retirer</button>
+                            </div>
+                        </div>
+
+                        <!-- Transfer Tab -->
+                        <div id="transferTab" class="tab-content">
+                            <h2>Envoyer de l'Argent</h2>
+                            <form id="transferForm" onsubmit="handleTransfer(event)" class="transfer-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="operatorFrom">Opérateur Source</label>
+                                        <select id="operatorFrom" required onchange="updateOperatorBalances()">
+                                            <option value="">Sélectionner un opérateur</option>
+                                            <option value="mtn">MTN</option>
+                                            <option value="airtel">Airtel</option>
+                                            <option value="orange">Orange</option>
+                                            <option value="vodafone">Vodafone</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="operatorTo">Opérateur Destination</label>
+                                        <select id="operatorTo" required>
+                                            <option value="">Sélectionner un opérateur</option>
+                                            <option value="mtn">MTN</option>
+                                            <option value="airtel">Airtel</option>
+                                            <option value="orange">Orange</option>
+                                            <option value="vodafone">Vodafone</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="recipientPhone">Numéro du Bénéficiaire</label>
+                                        <input type="tel" id="recipientPhone" required placeholder="+1234567890">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="recipientName">Nom du Bénéficiaire</label>
+                                        <input type="text" id="recipientName" required placeholder="Nom du bénéficiaire">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="transferAmount">Montant</label>
+                                        <input type="number" id="transferAmount" required placeholder="0.00" step="0.01" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="transferCurrency">Devise</label>
+                                        <select id="transferCurrency">
+                                            <option value="USD">$ USD</option>
+                                            <option value="EUR">€ EUR</option>
+                                            <option value="XOF">CFA XOF</option>
+                                            <option value="ZAR">R ZAR</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="transferDescription">Description (optionnel)</label>
+                                    <textarea id="transferDescription" placeholder="Raison du transfert..."></textarea>
+                                </div>
+
+                                <div class="transfer-fee">
+                                    <span>Frais de transfert:</span>
+                                    <span id="transferFee">$0.00</span>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-large">Confirmer le Transfert</button>
+                            </form>
+                        </div>
+
+                        <!-- History Tab -->
+                        <div id="historyTab" class="tab-content">
+                            <h2>Historique des Transferts</h2>
+                            <div class="filters">
+                                <input type="date" id="filterDate" onchange="filterHistory()">
+                                <select id="filterOperator" onchange="filterHistory()">
+                                    <option value="">Tous les opérateurs</option>
+                                    <option value="mtn">MTN</option>
+                                    <option value="airtel">Airtel</option>
+                                    <option value="orange">Orange</option>
+                                    <option value="vodafone">Vodafone</option>
+                                </select>
+                            </div>
+                            <div id="transactionHistory" class="transaction-list">
+                                <!-- Transactions will be added here -->
+                            </div>
+                        </div>
+
+                        <!-- Beneficiaries Tab -->
+                        <div id="beneficiariesTab" class="tab-content">
+                            <h2>Mes Bénéficiaires</h2>
+                            <button class="btn btn-secondary" onclick="showAddBeneficiaryModal()">Ajouter un Bénéficiaire</button>
+                            <div id="beneficiariesList" class="beneficiaries-grid">
+                                <!-- Beneficiaries will be added here -->
+                            </div>
+                        </div>
+
+                        <!-- Settings Tab -->
+                        <div id="settingsTab" class="tab-content">
+                            <h2>Paramètres du Compte</h2>
+                            <div class="settings-section">
+                                <h3>Informations Personnelles</h3>
+                                <div class="setting-item">
+                                    <label>Nom:</label>
+                                    <p id="settingName">-</p>
+                                </div>
+                                <div class="setting-item">
+                                    <label>Email:</label>
+                                    <p id="settingEmail">-</p>
+                                </div>
+                                <div class="setting-item">
+                                    <label>Téléphone:</label>
+                                    <p id="settingPhone">-</p>
+                                </div>
+                            </div>
+                            <div class="settings-section">
+                                <h3>Sécurité</h3>
+                                <button class="btn btn-secondary" onclick="showChangePasswordModal()">Changer le mot de passe</button>
+                                <button class="btn btn-secondary" onclick="enableTwoFactor()">Activer l'authentification à deux facteurs</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="rechargeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('rechargeModal')">&times;</span>
+            <h2>Recharger le Portefeuille</h2>
+            <form onsubmit="handleRecharge(event)">
+                <div class="form-group">
+                    <label for="rechargeAmount">Montant</label>
+                    <input type="number" id="rechargeAmount" required placeholder="0.00" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="rechargeMethod">Méthode de Paiement</label>
+                    <select id="rechargeMethod">
+                        <option value="card">Carte Bancaire</option>
+                        <option value="bank">Virement Bancaire</option>
+                        <option value="paypal">PayPal</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Continuer</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content success">
+            <span class="close" onclick="closeModal('successModal')">&times;</span>
+            <div class="success-icon">✓</div>
+            <h2>Succès!</h2>
+            <p id="successMessage">Opération effectuée avec succès</p>
+            <button class="btn btn-primary" onclick="closeModal('successModal')">Fermer</button>
+        </div>
+    </div>
+
+    <div id="errorModal" class="modal">
+        <div class="modal-content error">
+            <span class="close" onclick="closeModal('errorModal')">&times;</span>
+            <div class="error-icon">✕</div>
+            <h2>Erreur</h2>
+            <p id="errorMessage">Une erreur s'est produite</p>
+            <button class="btn btn-primary" onclick="closeModal('errorModal')">Fermer</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
